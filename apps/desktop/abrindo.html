@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>MyLayer Studio</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #52489C; color: #EBEBEB; font-family: 'Segoe UI', sans-serif; }
+      body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; user-select: none; }
+      .camadas { display: flex; flex-direction: column; gap: 8px; width: 120px; }
+      .camadas span { height: 14px; border-radius: 999px; background: #EBEBEB; opacity: .15; animation: camada 1.4s ease-in-out infinite; }
+      .camadas span:nth-child(1) { width: 60%; margin: 0 auto; animation-delay: .6s; }
+      .camadas span:nth-child(2) { width: 80%; margin: 0 auto; animation-delay: .3s; }
+      .camadas span:nth-child(3) { width: 100%; animation-delay: 0s; background: #F45B69; }
+      @keyframes camada { 0%, 100% { opacity: .15 } 40% { opacity: 1 } }
+      p { margin: 0; font-size: 15px; letter-spacing: .02em; opacity: .8; }
+      @media (prefers-reduced-motion: reduce) { .camadas span { animation: none; opacity: .8; } }
+    </style>
+  </head>
+  <body>
+    <div class="camadas"><span></span><span></span><span></span></div>
+    <p>Abrindo o MyLayer Studio…</p>
+  </body>
+</html>

@@ -1,0 +1,119 @@
+# -*- coding: utf-8 -*-
+"""Gabarito de folgas — placa com furos de diâmetro crescente para testar a precisão da impressora.
+
+Macro de exemplo do MyLayer Studio, no formato "kit" que o freecad/runner.py entende:
+PADROES (valores padrão), CAMPOS (formulário), gerar(cfg), exportar(res, cfg, base) e nome_base(cfg).
+
+Imprima a placa e encaixe um pino ou parafuso conhecido: o menor furo em que ele entra mostra
+quanta folga a sua impressora precisa. Funciona também dentro do FreeCAD (Macro > Executar).
+"""
+import os
+
+rodar = True  # o runner usa esta marca para reconhecer o formato "kit"
+
+PADROES = {
+    "furos": 6,
+    "diametro_inicial": 3.0,
+    "passo": 0.2,
+    "espessura": 3.0,
+    "margem": 4.0,
+    "cantos": 2.0,
+    "exportar": True,
+    "pasta_saida": "",
+}
+
+# (grupo, chave, rótulo, tipo, extra, dica)
+CAMPOS = (
+    ("Furos", "furos", "Quantidade de furos", "int", (2, 12, 1), "Um furo a mais a cada passo."),
+    ("Furos", "diametro_inicial", "Diâmetro do menor furo (mm)", "real", (1.0, 20.0, 0.1), ""),
+    ("Furos", "passo", "Aumento por furo (mm)", "real", (0.05, 1.0, 0.05), "Quanto cada furo cresce em relação ao anterior."),
+    ("Placa", "espessura", "Espessura (mm)", "real", (1.0, 10.0, 0.5), ""),
+    ("Placa", "margem", "Margem entre furos (mm)", "real", (2.0, 10.0, 0.5), ""),
+    ("Placa", "cantos", "Raio dos cantos (mm)", "real", (0.0, 5.0, 0.5), "0 deixa os cantos retos."),
+)
+
+
+class Resultado:
+    def __init__(self, doc, objeto, linhas, avisos):
+        self.doc = doc
+        self.objeto = objeto
+        self.linhas = linhas
+        self.avisos = avisos
+
+
+def diametros(cfg):
+    n = int(cfg["furos"])
+    return [round(float(cfg["diametro_inicial"]) + i * float(cfg["passo"]), 3) for i in range(n)]
+
+
+def gerar(cfg):
+    import FreeCAD as App
+    import Part
+
+    ds = diametros(cfg)
+    if len(ds) < 2:
+        raise ValueError("Use pelo menos 2 furos.")
+    margem = float(cfg["margem"])
+    esp = float(cfg["espessura"])
+    maior = max(ds)
+    largura = maior + 2 * margem
+    comprimento = sum(ds) + margem * (len(ds) + 1)
+
+    placa = Part.makeBox(comprimento, largura, esp)
+    raio_canto = min(float(cfg["cantos"]), largura / 2 - 0.1)
+    if raio_canto > 0:
+        verticais = [a for a in placa.Edges if abs(a.Vertexes[0].Point.z - a.Vertexes[1].Point.z) > 1e-6]
+        placa = placa.makeFillet(raio_canto, verticais)
+
+    x = margem
+    for d in ds:
+        centro = App.Vector(x + d / 2, largura / 2, -1)
+        placa = placa.cut(Part.makeCylinder(d / 2, esp + 2, centro))
+        x += d + margem
+
+    doc = App.newDocument("Gabarito")
+    obj = doc.addObject("Part::Feature", "Gabarito")
+    obj.Shape = placa
+    doc.recompute()
+
+    linhas = [
+        "Placa de %.1f x %.1f x %.1f mm" % (comprimento, largura, esp),
+        "Furos: " + ", ".join("%.2f" % d for d in ds) + " mm",
+    ]
+    avisos = []
+    if min(ds) < 2:
+        avisos.append("Furos menores que 2 mm costumam fechar na impressão.")
+    return Resultado(doc, obj, linhas, avisos)
+
+
+def nome_base(cfg):
+    ds = diametros(cfg)
+    return "gabarito-folgas-%.1f-a-%.1f" % (ds[0], ds[-1])
+
+
+def exportar(res, cfg, base):
+    import Mesh
+
+    pasta = cfg.get("pasta_saida") or os.path.expanduser("~")
+    os.makedirs(pasta, exist_ok=True)
+    arquivos = []
+    for ext in ("3mf", "stl"):
+        caminho = os.path.join(pasta, "%s.%s" % (base, ext))
+        Mesh.export([res.objeto], caminho)
+        arquivos.append(caminho)
+    return arquivos
+
+
+def resumo(res, _arquivos):
+    return "\n".join(res.linhas)
+
+
+if __name__ == "__main__":
+    # Dentro do FreeCAD: gera com os padrões e mostra na tela.
+    r = gerar(dict(PADROES))
+    try:
+        import FreeCADGui as Gui
+
+        Gui.SendMsgToActiveView("ViewFit")
+    except Exception:
+        pass

@@ -1,0 +1,141 @@
+@import "tailwindcss";
+@import "@fontsource-variable/quicksand";
+
+@custom-variant escuro (&:where([data-tema="escuro"], [data-tema="escuro"] *));
+
+/* Identidade MyLayer: roxo é a tinta, cinza é o fundo, azul age, turquesa apoia, coral só um toque. */
+@theme {
+  --font-sans: "Quicksand Variable", ui-rounded, "Segoe UI", system-ui, sans-serif;
+
+  --color-roxo: #52489c;
+  --color-coral: #f45b69;
+  --color-azul: #4062bb;
+  --color-turquesa: #59c3c3;
+  --color-cinza: #ebebeb;
+
+  --color-fundo: var(--fundo);
+  --color-papel: var(--papel);
+  --color-tinta: var(--tinta);
+  --color-suave: var(--suave);
+  --color-linha: var(--linha);
+  --color-realce: var(--realce);
+  --color-acao: var(--acao);
+  --color-sobre-acao: var(--sobre-acao);
+  --color-barra: var(--barra);
+
+  --radius-p: 8px;
+  --radius-m: 16px;
+  --radius-g: 24px;
+}
+
+:root {
+  --fundo: #ebebeb;
+  --papel: #ffffff;
+  --tinta: #52489c;
+  --suave: #746cad;
+  --linha: #d8d6e6;
+  --realce: #e3e1f1;
+  --acao: #4062bb;
+  --sobre-acao: #ebebeb;
+  --barra: #52489c;
+  color-scheme: light;
+}
+
+[data-tema="escuro"] {
+  --fundo: #1d193b;
+  --papel: #29244f;
+  --tinta: #ebebeb;
+  --suave: #b3aed6;
+  --linha: #3e3873;
+  --realce: #342e63;
+  --acao: #8ea6ee;
+  --sobre-acao: #1d193b;
+  --barra: #151230;
+  color-scheme: dark;
+}
+
+html {
+  font-size: 15px;
+}
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--tinta);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--acao);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #59c3c3;
+  color: #52489c;
+}
+
+/* Legenda da marca: SemiBold, espaçada, maiúsculas. */
+.legenda {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.rolagem::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.rolagem::-webkit-scrollbar-thumb {
+  background: var(--linha);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes depositar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.entrar {
+  animation: entrar 0.22s ease-out both;
+}
+.depositar {
+  transform-origin: right center;
+  animation: depositar 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entrar,
+  .depositar {
+    animation: none;
+  }
+}

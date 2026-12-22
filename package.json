@@ -1,0 +1,20 @@
+{
+  "name": "mylayer-studio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n api,web -c magenta,cyan \"pnpm --filter @mylayer/server dev\" \"pnpm --filter @mylayer/web dev\"",
+    "build": "pnpm --filter @mylayer/web build",
+    "start": "pnpm --filter @mylayer/server start",
+    "test": "vitest run",
+    "app": "pnpm --filter @mylayer/desktop dev",
+    "instalar-app": "node apps/desktop/instalar.mjs",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

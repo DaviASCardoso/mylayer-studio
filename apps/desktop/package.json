@@ -1,0 +1,17 @@
+{
+  "name": "@mylayer/desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "MyLayer Studio para Windows",
+  "main": "main.cjs",
+  "scripts": {
+    "dev": "electron .",
+    "instalar": "node instalar.mjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "electron": "^39.8.10",
+    "png-to-ico": "^3.0.2"
+  }
+}
